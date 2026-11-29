@@ -1,4 +1,4 @@
-RH_VERSION = 65   # bumped with every release (used by the auto-updater)
+RH_VERSION = 66   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -3027,8 +3027,8 @@ module RH
   end
 
   def self.faster?(a, b, battle)
-    a = (mega_fake(battle, a) || a) if (a.index rescue 0).odd?
-    b = (mega_fake(battle, b) || b) if (b.index rescue 0).odd?
+    a = (mega_fake(battle, a) || a) if a.respond_to?(:index)
+    b = (mega_fake(battle, b) || b) if b.respond_to?(:index)
     sa = (a.pbSpeed rescue 0)
     sb = (b.pbSpeed rescue 0)
     tr = (battle.trickroom != 0 rescue false)
@@ -3494,6 +3494,7 @@ module RH
 
   # the foe's Mega form if it will Mega Evolve before it moves (trainers always have a Mega Ring)
   def self.mega_fake(battle, f)
+    return nil if (f.index rescue 1).even? && $rh_nomega
     return nil if !(battle.pbCanMegaEvolve?(f.index) rescue false)
     return nil if (f.isMega? rescue true)
     key = [f.pokemon.object_id, f.hp, (battle.turncount rescue 0)]
@@ -3519,6 +3520,9 @@ module RH
     perfoe = {}
     megas = {}
     fs.each { |f| (mf = mega_fake(battle, f)) && megas[f] = mf }
+    mym = (me.index.even? && mega_fake(battle, me)) || nil     # you hold the stone + have the ring + haven't Mega Evolved yet
+    me0 = me
+    me = mym if mym
     me.moves.each do |m|
       next if !m || !m.move
       row = { :name => mname(m.move), :pp => m.pp, :vs => [], :acc => (m.accuracy rescue 0) }
@@ -3559,7 +3563,7 @@ module RH
         danger = [hi, lo, f, m] if hi > 0 && (!danger || hi > danger[0])
       end
     end
-    return { :me => me, :foes => fs, :rows => rows, :best => best, :danger => danger, :perfoe => perfoe, :megas => megas.keys }
+    return { :me => me0, :mme => mym, :foes => fs, :rows => rows, :best => best, :danger => danger, :perfoe => perfoe, :megas => megas.keys }
   end
 
   RECOIL = { :BRAVEBIRD => 3, :FLAREBLITZ => 3, :WOODHAMMER => 3, :DOUBLEEDGE => 3, :VOLTTACKLE => 3,
@@ -3840,6 +3844,7 @@ module RH
       end
       lines << ["", a[:foes].map { |f| short(f.name, 7) }.join("  "), DIM] if dbl
       lines << ["Sash/Sturdy: it lives 1 hit at full HP", "", WARN] if a[:rows].any? { |r| r[:sash] }
+      lines << ["Mega Evolve this turn (numbers use your Mega)", "", GOOD] if a[:mme]
       (a[:megas] || []).each { |f| lines << ["#{short(f.name, 9)} will Mega Evolve - numbers use its Mega form", "", WARN] }
       if a[:danger]
         hi, lo, f, m = a[:danger]
@@ -3848,6 +3853,7 @@ module RH
     else
       # Command screen: what to do, everyone's HP, who is faster
       adv = advice(battle, a)
+      adv = ["Mega Evolve, then " + adv[0].sub(/\A(Attack(?: now)?: |Use )/) { $1.downcase }, adv[1]] if a[:mme] && adv[0] !~ /\A(Switch|Heal|Use .* on |Use (Full|Hyper|Ultra|Super|Max|Revive))/
       lines << [adv[0], "", adv[1]]
       hp = "You #{pct(me.hp, me.totalhp)}%"
       a[:foes].each { |f| hp += "   #{short(f.name, 7)} #{pct(f.hp, f.totalhp)}%" }
@@ -4925,6 +4931,7 @@ module RH
     updates[:bossteam] = {}
     updates[:bossturn] = {}
     updates[:bosssend] = {}
+    updates[:side] = []
     txt.each_line do |l|
       a = l.strip.split("|")
       next if a.empty?
@@ -4940,6 +4947,8 @@ module RH
         (updates[:choice] ||= {})[[a[1].to_i, a[2].to_i]] = a[3..-1].join("|")[0, 200]
       elsif a[0] == "bossteam" && a.length >= 3
         (updates[:bossteam] ||= {})[a[1].strip.upcase] = a[2..-1].join("|")[0, 300]
+      elsif a[0] == "side" && a.length >= 7
+        updates[:side] << { :quest => a[1], :cond => a[2], :map => a[3].to_i, :x => a[4].to_i, :y => a[5].to_i, :text => a[6..-1].join("|") }
       elsif a[0] == "bosssend" && a.length >= 3
         (updates[:bosssend] ||= {})[a[1].strip.upcase] = a[2..-1].join("|")[0, 300]
       elsif a[0] == "bossturn" && a.length >= 3
@@ -4965,8 +4974,15 @@ module RH
     c.split("&").all? do |t|
       if t =~ /\A(!?)s(\d+)\z/
         sw?($2.to_i) == ($1 != "!")
-      elsif t =~ /\A(!?)a(\d+),(\d+)\z/              # self switch A of event on map (someone you already talked to)
-        (($game_self_switches[[$2.to_i, $3.to_i, "A"]] rescue false) ? true : false) == ($1 != "!")
+      elsif t =~ /\A(!?)a(\d+),(\d+)(?:,([A-D]))?\z/   # self switch (A unless given) of event on map
+        (($game_self_switches[[$2.to_i, $3.to_i, $4 || "A"]] rescue false) ? true : false) == ($1 != "!")
+      elsif t =~ /\A(!?)o:(\w+)\z/                    # you own this species (Pokedex caught)
+        ((($Trainer.pokedex.dexList[$2.to_sym][:owned?] rescue false) || ($Trainer.owned?($2.to_sym) rescue false)) ? true : false) == ($1 != "!")
+      elsif t =~ /\A(!?)i:(\w+)\z/                    # item in your bag
+        (bag_qty($2.to_sym) > 0) == ($1 != "!")
+      elsif t =~ /\Ad(>=|<)(\d+)\z/                   # Pokedex owned count
+        n = ($Trainer.pokedex.getOwnedCount rescue 0).to_i
+        $1 == ">=" ? n >= $2.to_i : n < $2.to_i
       elsif t =~ /\A(!?)m(\d+)\z/                     # you're on this map
         (($game_map.map_id rescue 0) == $2.to_i) == ($1 != "!")
       elsif t =~ /\A(!?)e(\d+)=(\d+),(\d+)\z/        # an event on this map (e.g. a rubbish pile) is at x,y
@@ -5527,6 +5543,12 @@ module RH
         if (mr = (RH.megaring_step rescue nil))
           r << (mr[2] ? [:side, "Side quest - " + mr[1], ACCENT, mr[2]] : [:info, "Side quest - " + mr[1], ACCENT])
           mr[3].each { |t, tg| r << [:side, "   " + t, TXT, tg] }
+        end
+        seen = {}
+        (RH.updates[:side] || []).each do |sq|
+          next if seen[sq[:quest]] || !(RH.guide_cond?(sq[:cond]) rescue false)
+          seen[sq[:quest]] = true
+          r << (sq[:map] > 0 ? [:side, "Side quest - #{sq[:quest]}: #{sq[:text]}", ACCENT, [sq[:map], sq[:x], sq[:y]]] : [:info, "Side quest - #{sq[:quest]}: #{sq[:text]}", ACCENT])
         end
         d[:clues].each_with_index do |c, i|
           label = (c[:done] ? "[done] " : "") + c[:text]

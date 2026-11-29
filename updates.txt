@@ -1,4 +1,7 @@
-version|65
+version|66
+note|Mega Evolution for YOUR Pokemon: when one holds its Mega Stone (and you have the ring), the battle panel uses its Mega stats and says 'Mega Evolve, then ...'.
+note|Side quests in the Goal tab with dots: Ralts (+ Gardevoirite / Galladite) and Gible (+ Garchompite).
+note|Fixed: the helper kept pointing to Tower Corybantia after Titania's gym.
 note|Battle fixes (tested in a real-engine replay of Titania's gym): Mega Evolution speed now counts (Mega Scizor is faster than you); a priority move like Bullet Punch is always shown as going first; Revive is only suggested when the Pokemon out would faint before it can move (a Revive uses your turn).
 note|Smarter battle picks: when a foe is shielded (Magical Seed / Protect) it says to set up instead of wasting a hit; uses your priority moves (Bullet Punch etc.) to KO before a faster foe moves; warns when their priority move (Shadow Sneak, Bullet Punch) KOs you first even though you're faster; avoids contact moves into King's Shield when a non-contact move is nearly as strong.
 note|Reshiram: new plan (nothing on your team survives its first hit). Drain its Blue Flare / Dragon Pulse by reviving every turn, then Rhyperior hits it with Rock Wrecker while it charges Solar Beam. The panel says what to use and who to send in.
@@ -91,6 +94,17 @@ guide|v381>=3&v381<=7&b<15&!a699,1|699|6|9|Tower: read the stone plaque (face it
 guide|v381>=3&v381<=7&b<15&!a699,2|699|6|31|Tower: read the stone plaque on this floor (face it, press A).
 guide|v381>=3&v381<=7&b<15&!a699,3|699|6|52|Tower: read the stone plaque on this floor (face it, press A).
 guide|v381>=3&v381<=7&b<15&!a699,4|699|6|74|Tower: read the stone plaque on this floor (face it, press A).
+# --- side quests (Goal tab): side|quest|condition|map|x|y|text  (first matching line per quest shows)
+side|Ralts|!o:RALTS&!i:CORRUPTEDBALL&!a369,3,B&!a602,13|602|17|11|Pick up the Corrupted Ball in the Underground Railnet (item ball - face it, press A).
+side|Ralts|!o:RALTS&i:CORRUPTEDBALL&a369,3,B&!i:MAGNETPOWDER|0|0|0|Get a Magnet Powder, then go back to the ball designer in Critical Capture.
+side|Ralts|!o:RALTS&i:CORRUPTEDBALL|369|7|9|Take the Corrupted Ball to the ball designer in Critical Capture (Obsidia Ward). Talk to him until he offers to fix it and pick Yes each time - with Magnet Powder in your bag, Ralts comes out.
+side|Gardevoirite|o:RALTS&!i:GARDEVOIRITE&!a765,83|765|14|18|Gardevoirite (Mega Gardevoir): solve the Double Magic Square puzzle in Devon Corp, then grab the item ball.
+side|Galladite|o:RALTS&!i:GALLADITE&d<100|0|0|0|Galladite (Mega Gallade): Bee in Agate City gives it once you've caught 100 different Pokemon. Gallade = male Kirlia + Dawn Stone.
+side|Galladite|o:RALTS&!i:GALLADITE|753|26|19|Galladite: you've caught 100+ Pokemon - talk to Bee in Agate City.
+side|Gible|!o:GIBLE&!s885|661|57|11|Gible: in Sugiline Ruin, press the button under the Arceus statue (stand below it, face up, press A).
+side|Gible|!o:GIBLE&!i:POKESNAX|0|0|0|Gible: get some PokeSnax first (item balls around Reborn) - the Gible only comes out to eat.
+side|Gible|!o:GIBLE|662|21|15|Gible: drop into Sugiline Ruin B1F, put PokeSnax in a stone basin, then sneak up on the Gible from behind (it runs if it sees you within 3 tiles). It's Lv30 - catch it.
+side|Garchompite|o:GIBLE&!i:GARCHOMPITE|764|26|125|Garchompite (Mega Garchomp): Kanaya in the Grand Hall gives it after you hand in 21 different starter Eggs (a long breeding grind).
 # --- hard fights: step-by-step plans shown before the battle ---
 bossteam|STATRESHIRAM|RHYPERIOR?,$REVIVE10
 bossturn|STATRESHIRAM|RHYPERIOR&PP0:BLUEFLARE&PP0:DRAGONPULSE=Use Rock Wrecker;FAINT:RHYPERIOR&PP0:BLUEFLARE&PP0:DRAGONPULSE=Use {revive} on Rhyperior;FAINTED=Use {revive} on {fainted};*=Use {best}
