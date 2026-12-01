@@ -1,4 +1,8 @@
-version|66
+version|67
+note|Every trainer fight: your whole party gets its best moves for that opponent before it starts (only moves the Move Relearner can give back; TM moves stay). They keep them until a better set comes up.
+note|Lost to someone? Next time you fight them you get the full best-team offer (party + PC).
+note|Side quests: picking one now makes it your objective, and if it's too far for dots it tells you where to Fly first.
+note|Story after the 16th badge: the helper no longer gets stuck pointing at Tower Corybantia.
 note|Mega Evolution for YOUR Pokemon: when one holds its Mega Stone (and you have the ring), the battle panel uses its Mega stats and says 'Mega Evolve, then ...'.
 note|Side quests in the Goal tab with dots: Ralts (+ Gardevoirite / Galladite) and Gible (+ Garchompite).
 note|Fixed: the helper kept pointing to Tower Corybantia after Titania's gym.

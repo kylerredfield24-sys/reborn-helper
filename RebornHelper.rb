@@ -1,4 +1,4 @@
-RH_VERSION = 66   # bumped with every release (used by the auto-updater)
+RH_VERSION = 67   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -478,6 +478,10 @@ module RH
   end
 
   def self.objective
+    d0 = g
+    if d0 && d0[:sidetext] && d0[:nav].is_a?(Array) && d0[:nav][0] == :spot
+      return "Side quest - " + d0[:sidetext]
+    end
     key = [STORY_VARS.map { |v| ($game_variables[v] rescue 0) }, ($Trainer.numbadges rescue 0), sw?(499), has_item?(:HM06), ((rule_step || {})[:text] rescue nil), ((guide_step || {})[:text] rescue nil), ((cleanup_step || {})[:text] rescue nil), (g[:clues].first rescue nil), (updates[:obj].length rescue 0), ($game_map.map_id rescue 0),
            (pbMapInterpreterRunning? rescue false),
            ((lr = (live_step rescue nil)) ? [lr[:map], lr[:id], lr[:x], lr[:y]] : nil), ($game_player.x / 4 rescue 0), ($game_player.y / 4 rescue 0)]
@@ -804,6 +808,15 @@ module RH
     if dh && dh >= 4
       best = fly_spots.find_all { |_, m| dist[m] }.min_by { |_, m| [dist[m], m] }
       tip = "quicker: Fly to #{best[0].empty? ? mapname(best[1]) : best[0]}" if best && dist[best[1]] <= dh - 3
+    elsif !dh || (($rh_nav_cache && $rh_nav_cache[1] && $rh_nav_cache[1][0].empty?) rescue false)
+      best = fly_spots.find_all { |_, m| dist[m] }.min_by { |_, m| [dist[m], m] }
+      if !best    # map links don't reach that far: pick the Fly spot in the same region (top-level area)
+        infos = ($cache.mapinfos rescue nil) || (load_data("Data/MapInfos.rxdata") rescue {})
+        top = lambda { |m| n = 0; m = infos[m].parent_id while infos[m] && infos[m].parent_id.to_i > 0 && infos[infos[m].parent_id] && (n += 1) < 12; m }
+        rt = top.call(r[:map])
+        best = fly_spots.find { |_, m| top.call(m) == rt }
+      end
+      tip = "Fly to #{best[0].empty? ? mapname(best[1]) : best[0]} first - the dots start there" if best && best[1] != here
     end
     $rh_flytip = [ck, tip]
     return tip
@@ -1438,6 +1451,7 @@ module RH
     if target.is_a?(Array) && target[0] == :spot
       if target[1] == here && (target[2] - $game_player.x).abs + (target[3] - $game_player.y).abs <= 0
         d[:nav] = :story          # made it back: carry on with the story
+        d[:sidetext] = nil
         $rh_nav_cache = nil
         return nil
       end
@@ -2752,6 +2766,11 @@ module RH
       # most story-specific scenes first (route switches + exact story point), then smallest step, "ask around" last
       real = cs.find_all { |c| !c[:add] }
       adds = cs.find_all { |c| c[:add] }
+      # only "+1" counters left and this part of the story is past its last real step: move on to the next part
+      if real.empty? && i == last && i + 1 < STORY_VARS.length
+        top = story_recs.find_all { |x| x[:v] == STORY_VARS[i] }.map { |x| x[:to] }.max.to_i
+        next if top > 0 && vals[i] >= top
+      end
       groups = []
       # pages with no conditions at all are often leftovers - try them after "ask around"
       real.find_all { |c| c[:spec] > 0 }.group_by { |c| [-c[:spec], c[:to]] }.sort.each { |_, gp| groups << gp }
@@ -4267,15 +4286,35 @@ module RH
     return o && o[:mon]
   end
 
+  # every trainer fight: each Pokemon in your party gets its best moves for this opponent (only moves the
+  # Move Relearner can give back are swapped; TM / tutor moves stay). They keep them until something better comes up.
+  def self.auto_moves(team)
+    ch = []
+    $Trainer.party.each do |p|
+      next if !p || p.isEgg?
+      before = p.moves.find_all { |m| m && m.move }.map(&:move)
+      (fight_moves(p, team) rescue nil)
+      after = p.moves.find_all { |m| m && m.move }.map(&:move)
+      add = after - before
+      next if add.empty?
+      ch << "#{p.name}: " + add.map { |m| (getMoveName(m) rescue m.to_s) }.join(", ")
+    end
+    return if ch.empty?
+    (Kernel.pbMessage(_INTL("\\c[1]Best moves set:\\c[0] {1}", ch.first(4).join("; "))) rescue nil)
+  end
+
   def self.prebattle(type, name, pid)
     d = g
     return if !d || d[:battle] == false
     data = (pbLoadTrainer(type, name, pid) rescue nil)
     return if !data || !data[2] || data[2].empty?
     team = data[2]
+    (auto_moves(team) rescue nil)
     key = battle_key(type, name, pid)
     # gym leaders and story (cutscene) fights: offer the best team from your party AND your PC boxes first
     kind = big_fight_kind(type)
+    # learn from losing: a fight you lost before gets the full best-team offer (party + PC) next time
+    kind ||= "Rematch" if !(((d[:losses] || {})[key] || []).empty?)
     $rh_boss = nil
     spec = ((updates[:bossteam] || {})[type.to_s.upcase] rescue nil)
     if spec
@@ -4674,6 +4713,7 @@ module RH
       team.concat(data[2]) if data && data[2]
     end
     return if team.empty?
+    (auto_moves(team) rescue nil)
     kind = big_fight_kind(id1) || big_fight_kind(id2)
     team_switch_offer(team, "#{n1} & #{n2}", kind) if kind
   end
@@ -5643,8 +5683,10 @@ module RH
         @note = "Route line on. Follow the dots."
       when :side
         RH.nav_start([:spot] + row[3])
+        d[:sidetext] = row[1].sub(/\A\s*Side quest - /, "")
         @note = "Route line on to the side quest. Once you're there the dots go back to the story."
       when :story
+        d[:sidetext] = nil
         RH.nav_start(:story)
         @note = "Following the story. The dots update as you go."
       when :stop
