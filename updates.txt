@@ -1,4 +1,7 @@
-version|67
+version|68
+note|Best moves before fights are now set silently (no message), and weak filler moves are skipped when stronger ones exist.
+note|Team switch questions: 'Switch team' is now the top choice, so mashing A switches. Keep is below.
+note|PULSE Hypno: plan added - burned Gardevoir puts it to sleep with Hypnosis, then Rhyperior hits it with Megahorn while it sleeps.
 note|Every trainer fight: your whole party gets its best moves for that opponent before it starts (only moves the Move Relearner can give back; TM moves stay). They keep them until a better set comes up.
 note|Lost to someone? Next time you fight them you get the full best-team offer (party + PC).
 note|Side quests: picking one now makes it your objective, and if it's too far for dots it tells you where to Fly first.
@@ -112,4 +115,7 @@ side|Garchompite|o:GIBLE&!i:GARCHOMPITE|764|26|125|Garchompite (Mega Garchomp): 
 # --- hard fights: step-by-step plans shown before the battle ---
 bossteam|STATRESHIRAM|RHYPERIOR?,$REVIVE10
 bossturn|STATRESHIRAM|RHYPERIOR&PP0:BLUEFLARE&PP0:DRAGONPULSE=Use Rock Wrecker;FAINT:RHYPERIOR&PP0:BLUEFLARE&PP0:DRAGONPULSE=Use {revive} on Rhyperior;FAINTED=Use {revive} on {fainted};*=Use {best}
+bossteam|HYPNO|GARDEVOIR:+HYPNOSIS-LUCKYCHANT,RHYPERIOR,$BURN:GARDEVOIR
+bossturn|HYPNO|GARDEVOIR&!FOESLEEP=Use Hypnosis;GARDEVOIR&FOESLEEP=Switch to Rhyperior;RHYPERIOR=Use Megahorn
+bosssend|HYPNO|FOESLEEP=RHYPERIOR;*=GARDEVOIR
 bosssend|STATRESHIRAM|PP0:BLUEFLARE&PP0:DRAGONPULSE=RHYPERIOR;*=!RHYPERIOR

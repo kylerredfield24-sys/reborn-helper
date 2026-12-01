@@ -1,4 +1,4 @@
-RH_VERSION = 67   # bumped with every release (used by the auto-updater)
+RH_VERSION = 68   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -4155,6 +4155,12 @@ module RH
   def self.boss_setup(spec)
     keep = spec.split(",").select { |w| w.strip.end_with?("?") }.map { |w| w.strip.chomp("?").upcase.to_sym }
     need_rev = spec[/\$REVIVE(\d+)/, 1].to_i
+    if (bsp = spec[/\$BURN:(\w+)/, 1])
+      bp = $Trainer.party.find { |p| p && !p.isEgg? && p.species.to_s == bsp.upcase }
+      if bp && (bp.status rescue nil) != :BURN
+        Kernel.pbMessage(_INTL("\\c[1]Tip: burn {1} first\\c[0] - give it the Flame Orb for one turn in a wild battle, then run. A burned Pokemon can't be put to sleep.", bp.name)) rescue nil
+      end
+    end
     spec = spec.split(",").reject { |w| w.strip.end_with?("?") || w.strip.start_with?("$") }.join(",")
     party0 = $Trainer.party
     miss0 = keep.reject { |sp| party0.any? { |p| p && !p.isEgg? && p.species == sp } }.map { |sp| sp.to_s.capitalize }
@@ -4190,8 +4196,8 @@ module RH
     Kernel.pbMessage(_INTL("\\c[1]Put {1} in your party for this fight.", missing.join(" and "))) if !missing.empty?
     return if parts.empty?
     ch = (Kernel.pbMessage(_INTL("\\c[1]Set up your team for this fight?\\c[0] {1}.", parts.join("; ")),
-                           [_INTL("Keep as is"), _INTL("Set up")], 1) rescue 0)
-    return if ch != 1
+                           [_INTL("Set up"), _INTL("Keep as is")], 1) rescue 1)
+    return if ch != 0
     $rh_partyorder = party.dup
     teach.each do |p, add, slot|
       mv = p.moves.dup
@@ -4221,6 +4227,8 @@ module RH
     when "*" then true
     when "TR" then (battle.trickroom rescue 0).to_i > 0
     when "LOW" then me && me.hp * 2 < me.totalhp
+    when "FOESLEEP" then !!(foe && (foe.status == :SLEEP rescue false))
+    when "BURN" then !!(me && (me.status == :BURN rescue false))
     when "FAINTED" then !!(boss_fainted && revive_item)
     when /\APP0:(\w+)\z/
       mv = foe && foe.moves.find { |m| m && m.move.to_s == $1.upcase }
@@ -4299,8 +4307,7 @@ module RH
       next if add.empty?
       ch << "#{p.name}: " + add.map { |m| (getMoveName(m) rescue m.to_s) }.join(", ")
     end
-    return if ch.empty?
-    (Kernel.pbMessage(_INTL("\\c[1]Best moves set:\\c[0] {1}", ch.first(4).join("; "))) rescue nil)
+    return
   end
 
   def self.prebattle(type, name, pid)
@@ -4341,8 +4348,8 @@ module RH
     if lead && !lead.equal?(best)
       # default answer = keep YOUR lead (so mashing A never changes your plan)
       pick = (Kernel.pbMessage(_INTL("Helper suggests leading with {1} vs {2}{3}.", best.name, foes, why),
-                               [_INTL("Keep {1}", lead.name), _INTL("Swap to {1}", best.name)], 1) rescue 0)
-      ok = (pick == 1)
+                               [_INTL("Swap to {1}", best.name), _INTL("Keep {1}", lead.name)], 1) rescue 1)
+      ok = (pick == 0)
       if ok
         i = $Trainer.party.index(best)
         j = $Trainer.party.index(lead)
@@ -4506,8 +4513,8 @@ module RH
     outs = pairs.map { |o, c| o ? o.name : nil }.compact.join(", ")
     msg = outs.empty? ? _INTL("\\c[1]Switch to a better team for this fight?\\c[0] {1} in.", ins) :
                         _INTL("\\c[1]Switch to a better team for this fight?\\c[0] {1} out for {2}.", outs, ins)
-    ch = (Kernel.pbMessage(msg, [_INTL("Keep my team"), _INTL("Switch team")], 1) rescue 0)
-    if ch == 1
+    ch = (Kernel.pbMessage(msg, [_INTL("Switch team"), _INTL("Keep my team")], 1) rescue 1)
+    if ch == 0
       $rh_partyorder = $Trainer.party.dup
       swaps = []
       pairs.each do |o, (p, b, i)|
@@ -4579,6 +4586,8 @@ module RH
     keep += cur.find_all { |m| !dmg.call(m) && KEEP_STATUS.include?(m) && !keep.include?(m) }.first(2)
     keep = keep.first(4)
     pool = (cur + (pbGetRelearnableMoves(p) rescue [])).uniq.find_all { |m| dmg.call(m) && !keep.include?(m) }
+    strong = pool.find_all { |m| (($cache.moves[m].basedamage.to_i rescue 0) >= 60) }
+    pool = strong if strong.length >= 4 - keep.length
     best = Array.new(team.length, 0.0)
     keep.each { |m| team.each_with_index { |e, k| best[k] = [best[k], [hit_share(p, e, m), 1.2].min].max } }
     picks = []
