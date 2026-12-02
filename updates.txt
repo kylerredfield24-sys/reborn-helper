@@ -1,4 +1,5 @@
-version|68
+version|69
+note|PULSE Mr. Mime (Wonder Guard): plan added - only Fairy moves hurt it. Gardevoir learns Dazzling Gleam from your TM; once only the Mime is left she attacks every turn and your other Pokemon heals her.
 note|Best moves before fights are now set silently (no message), and weak filler moves are skipped when stronger ones exist.
 note|Team switch questions: 'Switch team' is now the top choice, so mashing A switches. Keep is below.
 note|PULSE Hypno: plan added - burned Gardevoir puts it to sleep with Hypnosis, then Rhyperior hits it with Megahorn while it sleeps.
@@ -115,6 +116,9 @@ side|Garchompite|o:GIBLE&!i:GARCHOMPITE|764|26|125|Garchompite (Mega Garchomp): 
 # --- hard fights: step-by-step plans shown before the battle ---
 bossteam|STATRESHIRAM|RHYPERIOR?,$REVIVE10
 bossturn|STATRESHIRAM|RHYPERIOR&PP0:BLUEFLARE&PP0:DRAGONPULSE=Use Rock Wrecker;FAINT:RHYPERIOR&PP0:BLUEFLARE&PP0:DRAGONPULSE=Use {revive} on Rhyperior;FAINTED=Use {revive} on {fainted};*=Use {best}
+bossteam|MIME|GARDEVOIR:+DAZZLINGGLEAM-LUCKYCHANT/HYPNOSIS
+bossturn|MIME|GARDEVOIR&ONLYFOE:MRMIME&HASPP:DAZZLINGGLEAM=Use Dazzling Gleam;GARDEVOIR&ONLYFOE:MRMIME&HASPP:MOONBLAST=Use Moonblast;GARDEVOIR&ONLYFOE:MRMIME&HASPP:DRAININGKISS=Use Draining Kiss;GARDEVOIR&ONLYFOE:MRMIME=Use Disarming Voice;ONLYFOE:MRMIME&MATELOW:GARDEVOIR=Use {heal} on Gardevoir;ONLYFOE:MRMIME&FAINT:GARDEVOIR=Use {revive} on Gardevoir;ONLYFOE:MRMIME=Switch to Gardevoir;ONLYFOE:MRMIME=Any move - only Gardevoir's Fairy moves can hurt it
+bosssend|MIME|ONLYFOE:MRMIME=GARDEVOIR
 bossteam|HYPNO|GARDEVOIR:+HYPNOSIS-LUCKYCHANT,RHYPERIOR,$BURN:GARDEVOIR
 bossturn|HYPNO|GARDEVOIR&!FOESLEEP=Use Hypnosis;GARDEVOIR&FOESLEEP=Switch to Rhyperior;RHYPERIOR=Use Megahorn
 bosssend|HYPNO|FOESLEEP=RHYPERIOR;*=GARDEVOIR

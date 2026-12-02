@@ -1,4 +1,4 @@
-RH_VERSION = 68   # bumped with every release (used by the auto-updater)
+RH_VERSION = 69   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -4171,7 +4171,7 @@ module RH
     want = spec.split(",").map do |w|
       sp, mv = w.strip.split(":")
       add = mv.to_s[/\+(\w+)/, 1]
-      drop = mv.to_s[/-(\w+)/, 1]
+      drop = mv.to_s[/-(\w+(?:\/\w+)*)/, 1]
       [sp.to_s.upcase.to_sym, add && add.upcase.to_sym, drop && drop.upcase.to_sym]
     end
     party = $Trainer.party
@@ -4185,7 +4185,8 @@ module RH
       tm = ($PokemonBag.pockets.flatten rescue []).find { |it| (pbGetTM(it.is_a?(Array) ? it[0] : it) rescue nil) == add }
       tm = tm[0] if tm.is_a?(Array)
       next if !tm && !(pbGetRelearnableMoves(p).include?(add) rescue false)
-      slot = p.moves.index { |m| m && m.move == drop } || p.moves.index { |m| m.nil? || m.move.nil? } || 3
+      drops = drop.to_s.split("/").map { |x| x.upcase.to_sym }
+      slot = drops.map { |dm| p.moves.index { |m| m && m.move == dm } }.compact.first || p.moves.index { |m| m.nil? || m.move.nil? } || 3
       teach << [p, add, slot]
       old = p.moves[slot] && p.moves[slot].move
       parts << "#{p.name} learns #{(getMoveName(add) rescue add.to_s)}#{old ? " (forgets #{(getMoveName(old) rescue old.to_s)})" : ""}"
@@ -4228,6 +4229,15 @@ module RH
     when "TR" then (battle.trickroom rescue 0).to_i > 0
     when "LOW" then me && me.hp * 2 < me.totalhp
     when "FOESLEEP" then !!(foe && (foe.status == :SLEEP rescue false))
+    when /\AONLYFOE:(\w+)\z/
+      sp = $1.upcase
+      live = (battle.battlers.find_all { |b| b && (b.index & 1) == 1 && b.hp > 0 } rescue [])
+      !live.empty? && live.all? { |b| b.species.to_s == sp }
+    when /\AMATELOW:(\w+)\z/
+      sp = $1.upcase
+      (battle.battlers.any? { |b| b && (b.index & 1) == 0 && b.hp > 0 && !(me && b.index == me.index) && b.species.to_s == sp && b.hp * 100 < b.totalhp * 60 } rescue false)
+    when /\AHASPP:(\w+)\z/
+      !!(me && me.moves.any? { |m| m && m.move.to_s == $1.upcase && m.pp > 0 })
     when "BURN" then !!(me && (me.status == :BURN rescue false))
     when "FAINTED" then !!(boss_fainted && revive_item)
     when /\APP0:(\w+)\z/
@@ -4268,10 +4278,11 @@ module RH
       next if !t
       # never tell you to switch to someone who has fainted or is already out
       if (w = t[/\ASwitch to (\w+)/, 1])
-        ok = $Trainer.party.any? { |p| p && !p.isEgg? && p.hp > 0 && p.name.downcase == w.downcase && !(me.pokemon.equal?(p) rescue false) }
+        ok = $Trainer.party.any? { |p| p && !p.isEgg? && p.hp > 0 && p.name.downcase == w.downcase && !(battle.battlers.any? { |b| b && b.hp > 0 && b.pokemon.equal?(p) } rescue false) }
         next if !ok
       end
       t = t.gsub("{revive}") { iname(revive_item) rescue "Revive" }
+      t = t.gsub("{heal}") { (iname([:HYPERPOTION, :ULTRAPOTION, :SUPERPOTION, :FULLRESTORE].find { |i| bag_qty(i) > 0 }) rescue "a potion") }
       t = t.gsub("{fainted}") { (boss_fainted(t[/on (\w+)/, 1]).name rescue "a fainted one") }
       t = t.gsub("{best}") { a[:best] ? a[:best][1][:name] : "your strongest move" }
       return [t, GOOD]
@@ -4723,6 +4734,14 @@ module RH
     end
     return if team.empty?
     (auto_moves(team) rescue nil)
+    $rh_boss = nil
+    [id1, id2].each do |t|
+      spec = ((updates[:bossteam] || {})[t.to_s.upcase] rescue nil)
+      next if !spec
+      $rh_boss = t.to_s.upcase
+      (boss_setup(spec) rescue nil)
+      return
+    end
     kind = big_fight_kind(id1) || big_fight_kind(id2)
     team_switch_offer(team, "#{n1} & #{n2}", kind) if kind
   end
