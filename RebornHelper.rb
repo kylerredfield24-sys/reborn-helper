@@ -1,4 +1,4 @@
-RH_VERSION = 69   # bumped with every release (used by the auto-updater)
+RH_VERSION = 70   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -3775,6 +3775,28 @@ module RH
     return nil
   end
 
+  # a benched Pokemon with a move that actually hurts a foe on the field: [pokemon, move name]
+  def self.hurt_switch(battle, me)
+    best = nil
+    party = (battle.pbParty(me.index) rescue $Trainer.party)
+    party.each_with_index do |p, pi|
+      next if !p || p.isEgg? || p.hp <= 0
+      next if !mine?(battle, me.index, pi)
+      next if battle.battlers.any? { |b| b && b.hp > 0 && b.pokemon.equal?(p) }
+      fake = (battle.ai.pbMakeFakeBattler(p, pi, false, me.index) rescue nil)
+      next if !fake
+      foes(battle).each do |f|
+        fake.moves.each do |m|
+          next if !m || !m.move || m.pp <= 0 || m.basedamage.to_i <= 0
+          lo, hi = dmg(battle, fake, f, m)
+          sc = hi.to_f / [f.hp, 1].max
+          best = [sc, p, mname(m.move)] if hi > 0 && (!best || sc > best[0])
+        end
+      end
+    end
+    return best ? [best[1], best[2]] : nil
+  end
+
   def self.advice(battle, a)
     ba = (boss_advice(battle, a) rescue nil)
     return ba if ba
@@ -3814,6 +3836,9 @@ module RH
     end
     return ["Attack now: #{best[1][:name]} (you're faster)", WARN] if dies && best
     return ["Attack: #{best[1][:name]}", GOOD] if best
+    # nothing you have can hurt them (Wonder Guard, immunities): name who CAN
+    hb = (hurt_switch(battle, me) rescue nil)
+    return ["No move hurts them - switch to #{hb[0].name} (#{hb[1]})", WARN] if hb
     return ["No good move - switch", WARN]
   end
 
