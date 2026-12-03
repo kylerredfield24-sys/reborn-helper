@@ -1,4 +1,4 @@
-RH_VERSION = 78   # bumped with every release (used by the auto-updater)
+RH_VERSION = 79   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -3005,6 +3005,7 @@ module RH
   # damage of one move -> [min, max] HP, using the game's own damage calc
   def self.dmg(battle, attacker, opponent, move)
     return [0, 0] if !move || move.basedamage.to_i <= 0
+    return [0, 0] if (move.move rescue nil) == :LASTRESORT   # fails unless every other move was used first
     return [0, 0] if opponent.hp <= 0 || attacker.hp <= 0
     ai = battle.ai
     raw = nil
@@ -4345,6 +4346,17 @@ module RH
       (battle.battlers.any? { |b| b && (b.index & 1) == 0 && b.hp > 0 && !(me && b.index == me.index) && b.species.to_s == sp && b.hp * 100 < b.totalhp * 60 } rescue false)
     when /\AFIELD:(\w+)\z/
       (battle.FE rescue nil).to_s.upcase == $1.upcase
+    when /\ASIDE:(\w+)\z/
+      k = $1.upcase
+      sd = (me.pbOwnSide rescue (battle.sides[0] rescue nil))
+      key = sd && (sd.effects.keys.find { |x| x.to_s.upcase == k } rescue nil)
+      v = key && sd.effects[key]
+      !!(v && v != 0 && v != false)
+    when /\AEFF:(\w+)\z/
+      k = $1.upcase
+      key = (me.effects.keys.find { |x| x.to_s.upcase == k } rescue nil)
+      v = key && me.effects[key]
+      !!(v && v != 0 && v != -1)
     when /\AHASPP:(\w+)\z/
       !!(me && me.moves.any? { |m| m && m.move.to_s == $1.upcase && m.pp > 0 })
     when "BURN" then !!(me && (me.status == :BURN rescue false))
