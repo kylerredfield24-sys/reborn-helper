@@ -1,4 +1,4 @@
-RH_VERSION = 75   # bumped with every release (used by the auto-updater)
+RH_VERSION = 76   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -3825,7 +3825,11 @@ module RH
       sw = (rank_switches(battle, me.index).find { |o| !o[:faints] } rescue nil)
       return ["Switch to #{sw[:mon].name}", WARN] if sw
       heal = best_heal(me)
-      if heal && [me.hp + heal_amt(heal, me), me.totalhp].min > dg[0]
+      # only heal when it buys a real attack (you're slower: after healing you still take a hit before you move),
+      # and never more than twice in a row on the same Pokemon - otherwise it's a healing loop that wins nothing
+      $rh_healrun = [nil, 0] if !$rh_healrun || !$rh_healrun[0].equal?(me.pokemon)
+      if heal && $rh_healrun[1] < 2 && [me.hp + heal_amt(heal, me), me.totalhp].min > dg[0] * 2
+        $rh_healrun = [me.pokemon, $rh_healrun[1] + 1]
         return ["Heal: #{iname(heal)}", WARN]
       end
       return ["Attack: #{best[1][:name]} (you may faint)", BAD] if best
@@ -4193,10 +4197,13 @@ module RH
     Kernel.pbMessage(_INTL("\\c[1]Put {1} in your party for this fight.", miss0.join(" and "))) if !miss0.empty?
     Kernel.pbMessage(_INTL("\\c[1]Bring at least {1} Revives for this fight (you have {2}).", need_rev, have)) if need_rev > have
     return if spec.strip.empty?
+    holds = {}
     want = spec.split(",").map do |w|
+      w, hold = w.strip.split("@")
       sp, mv = w.strip.split(":")
       add = mv.to_s[/\+(\w+(?:~\w+)*)/, 1]
       drop = mv.to_s[/-(\w+(?:\/\w+)*)/, 1]
+      holds[sp.to_s.upcase.to_sym] = hold.upcase.to_sym if hold
       [sp.to_s.upcase.to_sym, add && add.upcase.to_sym, drop && drop.upcase.to_sym]
     end
     party = $Trainer.party
@@ -4240,12 +4247,22 @@ module RH
       next if !p || !add || p.moves.any? { |m| m && alts.include?(m.move) }
       tm = ($PokemonBag.pockets.flatten rescue []).find { |it| (pbGetTM(it.is_a?(Array) ? it[0] : it) rescue nil) == add }
       tm = tm[0] if tm.is_a?(Array)
-      next if !tm && !(pbGetRelearnableMoves(p).include?(add) rescue false)
+      if !tm && !(pbGetRelearnableMoves(p).include?(add) rescue false)
+        Kernel.pbMessage(_INTL("\\c[1]{1} needs {2} for this plan\\c[0] - teach it with a TM or the Move Relearner first.", p.name, (getMoveName(add) rescue add.to_s))) rescue nil
+        next
+      end
       drops = drop.to_s.split("/").map { |x| x.upcase.to_sym }
       slot = drops.map { |dm| p.moves.index { |m| m && m.move == dm } }.compact.first || p.moves.index { |m| m.nil? || m.move.nil? } || 3
       teach << [p, add, slot]
       old = p.moves[slot] && p.moves[slot].move
       parts << "#{p.name} learns #{(getMoveName(add) rescue add.to_s)}#{old ? " (forgets #{(getMoveName(old) rescue old.to_s)})" : ""}"
+    end
+    gives = []
+    holds.each do |sp, it|
+      p = mons[want.index { |w| w[0] == sp } || -1] rescue nil
+      next if !p || p.item == it || bag_qty(it) <= 0
+      gives << [p, it]
+      parts << "#{p.name} holds #{(getItemName(it) rescue it.to_s)}"
     end
     order = mons.compact
     need_order = order.each_with_index.any? { |p, i| !party[i].equal?(p) }
@@ -4281,9 +4298,15 @@ module RH
       rescue
       end
       (evolve_pending(q) rescue nil)
-      (fight_moves(q, team) rescue nil) if team
+      (fight_moves(q, team) rescue nil) if team && !want.any? { |w| w[0] == q.species && w[1] }   # plan moves win
     end
     $rh_swapback = ($rh_swapback || []) + swaps if !swaps.empty?
+    gives.each do |p, it|
+      next if bag_qty(it) <= 0
+      $PokemonBag.pbStoreItem(p.item, 1) if p.item && (p.item rescue nil)
+      $PokemonBag.pbDeleteItem(it, 1)
+      p.setItem(it)
+    end
     teach.each do |p, add, slot|
       mv = p.moves.dup
       mv[slot] = PBMove.new(add)
