@@ -1,4 +1,4 @@
-RH_VERSION = 71   # bumped with every release (used by the auto-updater)
+RH_VERSION = 73   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -4622,10 +4622,13 @@ module RH
     cur = p.moves.find_all { |m| m && m.move }.map(&:move)
     nat = natural_moves(p)
     dmg = lambda { |m| (($cache.moves[m].basedamage.to_i rescue 0) > 1) }
-    keep = cur.find_all { |m| !nat.include?(m) }                                  # TM / tutor / egg moves stay
+    # TM / tutor / egg moves stay only if you couldn't get them back (no TM in the bag, not in the Move Relearner)
+    relearn = (pbGetRelearnableMoves(p) rescue [])
+    tms = (($PokemonBag.pockets.flatten rescue []).map { |it| (pbGetTM(it.is_a?(Array) ? it[0] : it) rescue nil) }.compact rescue [])
+    keep = cur.find_all { |m| !nat.include?(m) && !relearn.include?(m) && !tms.include?(m) }
     keep += cur.find_all { |m| !dmg.call(m) && KEEP_STATUS.include?(m) && !keep.include?(m) }.first(2)
     keep = keep.first(4)
-    pool = (cur + (pbGetRelearnableMoves(p) rescue [])).uniq.find_all { |m| dmg.call(m) && !keep.include?(m) }
+    pool = (cur + relearn).uniq.find_all { |m| dmg.call(m) && !keep.include?(m) }
     strong = pool.find_all { |m| (($cache.moves[m].basedamage.to_i rescue 0) >= 60) }
     pool = strong if strong.length >= 4 - keep.length
     best = Array.new(team.length, 0.0)
