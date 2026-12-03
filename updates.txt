@@ -1,4 +1,5 @@
-version|70
+version|71
+note|Saphira: plan added - lead Vaporeon (learns Surf from your TMX3 if needed) and use Surf/Muddy Water twice: the Dragon's Den turns into a Cave, which kills her Dragon/Fire boost and powers up Rock moves. After that the panel picks the best hits.
 note|When none of your moves can hurt a foe (Wonder Guard, immunities), the panel now names which Pokemon to switch to and the move that works.
 note|PULSE Mr. Mime: it gives its partner Wonder Guard (Entrainment) - Garchomp now learns Crunch for that (Dark hits Psychic). Plan - only Fairy moves hurt it. Gardevoir learns Dazzling Gleam from your TM; once only the Mime is left she attacks every turn and your other Pokemon heals her.
 note|Best moves before fights are now set silently (no message), and weak filler moves are skipped when stronger ones exist.
@@ -117,6 +118,8 @@ side|Garchompite|o:GIBLE&!i:GARCHOMPITE|764|26|125|Garchompite (Mega Garchomp): 
 # --- hard fights: step-by-step plans shown before the battle ---
 bossteam|STATRESHIRAM|RHYPERIOR?,$REVIVE10
 bossturn|STATRESHIRAM|RHYPERIOR&PP0:BLUEFLARE&PP0:DRAGONPULSE=Use Rock Wrecker;FAINT:RHYPERIOR&PP0:BLUEFLARE&PP0:DRAGONPULSE=Use {revive} on Rhyperior;FAINTED=Use {revive} on {fainted};*=Use {best}
+bossteam|SAPHIRA|VAPOREON:+SURF~MUDDYWATER-LASTRESORT/TACKLE/HAZE/QUICKATTACK/BITE/HELPINGHAND/SANDATTACK/TAILWHIP
+bossturn|SAPHIRA|FIELD:DRAGONSDEN&HASPP:MUDDYWATER=Use Muddy Water - 2 of these turn the lava into a cave (no more Dragon/Fire boost);FIELD:DRAGONSDEN&HASPP:SURF=Use Surf - 2 of these turn the lava into a cave (no more Dragon/Fire boost)
 bossteam|MIME|GARDEVOIR:+DAZZLINGGLEAM-LUCKYCHANT/HYPNOSIS,GARCHOMP:+CRUNCH-DRAGONRUSH/DIG
 bossturn|MIME|GARDEVOIR&ONLYFOE:MRMIME&HASPP:DAZZLINGGLEAM=Use Dazzling Gleam;GARDEVOIR&ONLYFOE:MRMIME&HASPP:MOONBLAST=Use Moonblast;GARDEVOIR&ONLYFOE:MRMIME&HASPP:DRAININGKISS=Use Draining Kiss;GARDEVOIR&ONLYFOE:MRMIME=Use Disarming Voice;ONLYFOE:MRMIME&MATELOW:GARDEVOIR=Use {heal} on Gardevoir;ONLYFOE:MRMIME&FAINT:GARDEVOIR=Use {revive} on Gardevoir;ONLYFOE:MRMIME=Switch to Gardevoir;ONLYFOE:MRMIME=Any move - only Gardevoir's Fairy moves can hurt it
 bosssend|MIME|ONLYFOE:MRMIME=GARDEVOIR

@@ -1,4 +1,4 @@
-RH_VERSION = 70   # bumped with every release (used by the auto-updater)
+RH_VERSION = 71   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -4195,7 +4195,7 @@ module RH
     return if spec.strip.empty?
     want = spec.split(",").map do |w|
       sp, mv = w.strip.split(":")
-      add = mv.to_s[/\+(\w+)/, 1]
+      add = mv.to_s[/\+(\w+(?:~\w+)*)/, 1]
       drop = mv.to_s[/-(\w+(?:\/\w+)*)/, 1]
       [sp.to_s.upcase.to_sym, add && add.upcase.to_sym, drop && drop.upcase.to_sym]
     end
@@ -4206,7 +4206,9 @@ module RH
     teach = []
     want.each_with_index do |(sp, add, drop), i|
       p = mons[i]
-      next if !p || !add || p.moves.any? { |m| m && m.move == add }
+      alts = add.to_s.split("~").map { |x| x.upcase.to_sym }
+      add = alts.first if add
+      next if !p || !add || p.moves.any? { |m| m && alts.include?(m.move) }
       tm = ($PokemonBag.pockets.flatten rescue []).find { |it| (pbGetTM(it.is_a?(Array) ? it[0] : it) rescue nil) == add }
       tm = tm[0] if tm.is_a?(Array)
       next if !tm && !(pbGetRelearnableMoves(p).include?(add) rescue false)
@@ -4261,6 +4263,8 @@ module RH
     when /\AMATELOW:(\w+)\z/
       sp = $1.upcase
       (battle.battlers.any? { |b| b && (b.index & 1) == 0 && b.hp > 0 && !(me && b.index == me.index) && b.species.to_s == sp && b.hp * 100 < b.totalhp * 60 } rescue false)
+    when /\AFIELD:(\w+)\z/
+      (battle.FE rescue nil).to_s.upcase == $1.upcase
     when /\AHASPP:(\w+)\z/
       !!(me && me.moves.any? { |m| m && m.move.to_s == $1.upcase && m.pp > 0 })
     when "BURN" then !!(me && (me.status == :BURN rescue false))
