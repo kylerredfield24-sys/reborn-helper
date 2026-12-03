@@ -1,4 +1,4 @@
-RH_VERSION = 74   # bumped with every release (used by the auto-updater)
+RH_VERSION = 75   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -4177,7 +4177,7 @@ module RH
   end
 
   # "PORYGON2:+TRICKROOM-MAGNETRISE,RHYPERIOR": who goes first (in order) and moves to teach (from your TMs)
-  def self.boss_setup(spec)
+  def self.boss_setup(spec, team = nil)
     keep = spec.split(",").select { |w| w.strip.end_with?("?") }.map { |w| w.strip.chomp("?").upcase.to_sym }
     need_rev = spec[/\$REVIVE(\d+)/, 1].to_i
     if (bsp = spec[/\$BURN:(\w+)/, 1])
@@ -4201,8 +4201,37 @@ module RH
     end
     party = $Trainer.party
     mons = want.map { |sp, _, _| party.find { |p| p && !p.isEgg? && p.species == sp } }
+    # plan Pokemon that sit in the PC: bring them in (for the weakest party member not in the plan)
+    pulls = []
+    st = $PokemonStorage
+    if st
+      wanted = want.map { |w| w[0] }
+      spare = party.find_all { |p| p && !p.isEgg? && !wanted.include?(p.species) }
+      spare = spare.sort_by { |p| team ? team.sum { |e| (vs_score(p, e) rescue 0) } : 0 }
+      room = 6 - party.compact.length
+      want.each_with_index do |(sp, _, _), k|
+        next if mons[k]
+        hit = nil
+        (0...(st.maxBoxes rescue 0)).each do |bx|
+          (0...(st.maxPokemon(bx) rescue 0)).each do |ix|
+            q = (st[bx, ix] rescue nil)
+            hit ||= [q, bx, ix] if q && !q.isEgg? && q.species == sp
+          end
+        end
+        next if !hit
+        if room > 0
+          o = nil; room -= 1
+        else
+          o = spare.shift
+          next if !o
+        end
+        pulls << [o, hit[0], hit[1], hit[2]]
+        mons[k] = hit[0]
+      end
+    end
     missing = want.each_with_index.select { |_, i| !mons[i] }.map { |w, _| w[0].to_s.capitalize }
     parts = []
+    pulls.each { |o, q, _, _| parts << (o ? "#{q.name} in for #{o.name}" : "#{q.name} in") }
     teach = []
     want.each_with_index do |(sp, add, drop), i|
       p = mons[i]
@@ -4226,7 +4255,35 @@ module RH
     ch = (Kernel.pbMessage(_INTL("\\c[1]Set up your team for this fight?\\c[0] {1}.", parts.join("; ")),
                            [_INTL("Set up"), _INTL("Keep as is")], 1) rescue 1)
     return if ch != 0
-    $rh_partyorder = party.dup
+    $rh_partyorder ||= party.dup
+    c = cap
+    swaps = []
+    pulls.each do |o, q, bx, ix|
+      next if !($PokemonStorage[bx, ix].equal?(q) rescue false)
+      if o
+        pi = party.index(o)
+        next if !pi
+        party[pi] = q
+        (o.heal rescue nil)
+        $PokemonStorage[bx, ix] = o
+      else
+        party.push(q)
+        $PokemonStorage[bx, ix] = nil
+      end
+      swaps << [o, q, bx, ix]
+      begin
+        if q.level < c
+          q.level = c
+          q.exp = PBExp.startExperience(c, q.growthrate)
+          q.calcStats
+        end
+        q.heal
+      rescue
+      end
+      (evolve_pending(q) rescue nil)
+      (fight_moves(q, team) rescue nil) if team
+    end
+    $rh_swapback = ($rh_swapback || []) + swaps if !swaps.empty?
     teach.each do |p, add, slot|
       mv = p.moves.dup
       mv[slot] = PBMove.new(add)
@@ -4367,7 +4424,8 @@ module RH
     if spec
       # a hard fight with a hand-made plan: set the team up for it (and the battle panel says what to do each turn)
       $rh_boss = type.to_s.upcase
-      (boss_setup(spec) rescue nil)
+      (team_switch_offer(team, name, kind || "Gym battle") rescue nil)
+      (boss_setup(spec, team) rescue nil)
       return
     end
     if kind
@@ -4771,7 +4829,8 @@ module RH
       spec = ((updates[:bossteam] || {})[t.to_s.upcase] rescue nil)
       next if !spec
       $rh_boss = t.to_s.upcase
-      (boss_setup(spec) rescue nil)
+      (team_switch_offer(team, "#{n1} & #{n2}", "Story battle") rescue nil)
+      (boss_setup(spec, team) rescue nil)
       return
     end
     kind = big_fight_kind(id1) || big_fight_kind(id2)
