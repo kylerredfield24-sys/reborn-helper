@@ -1,4 +1,4 @@
-version|73
+version|74
 note|Saphira: plan added - lead Vaporeon (learns Surf from your TMX3 if needed) and use Surf/Muddy Water twice: the Dragon's Den turns into a Cave, which kills her Dragon/Fire boost and powers up Rock moves. After that the panel picks the best hits.
 note|When none of your moves can hurt a foe (Wonder Guard, immunities), the panel now names which Pokemon to switch to and the move that works.
 note|PULSE Mr. Mime: it gives its partner Wonder Guard (Entrainment) - Garchomp now learns Crunch for that (Dark hits Psychic). Plan - only Fairy moves hurt it. Gardevoir learns Dazzling Gleam from your TM; once only the Mime is left she attacks every turn and your other Pokemon heals her.
@@ -121,9 +121,9 @@ bossturn|STATRESHIRAM|RHYPERIOR&PP0:BLUEFLARE&PP0:DRAGONPULSE=Use Rock Wrecker;F
 bossteam|MIME|GARDEVOIR:+DAZZLINGGLEAM-LUCKYCHANT/HYPNOSIS,GARCHOMP:+CRUNCH-DRAGONRUSH/DIG
 bossturn|MIME|GARDEVOIR&ONLYFOE:MRMIME&HASPP:DAZZLINGGLEAM=Use Dazzling Gleam;GARDEVOIR&ONLYFOE:MRMIME&HASPP:MOONBLAST=Use Moonblast;GARDEVOIR&ONLYFOE:MRMIME&HASPP:DRAININGKISS=Use Draining Kiss;GARDEVOIR&ONLYFOE:MRMIME=Use Disarming Voice;ONLYFOE:MRMIME&MATELOW:GARDEVOIR=Use {heal} on Gardevoir;ONLYFOE:MRMIME&FAINT:GARDEVOIR=Use {revive} on Gardevoir;ONLYFOE:MRMIME=Switch to Gardevoir;ONLYFOE:MRMIME=Any move - only Gardevoir's Fairy moves can hurt it
 bosssend|MIME|ONLYFOE:MRMIME=GARDEVOIR
-bossteam|SAPHIRA|VAPOREON:+SURF~MUDDYWATER-LASTRESORT/TACKLE/HAZE/QUICKATTACK/BITE/HELPINGHAND/SANDATTACK/TAILWHIP,RHYPERIOR:+STONEEDGE-BULLDOZE/HAMMERARM/DRILLRUN,GARDEVOIR
-bossturn|SAPHIRA|ONLYFOE:DRAGONITE&GARDEVOIR=Mega Evolve + Moonblast - 2 KO it (Dragon Claw can't touch you);ONLYFOE:DRAGONITE&RHYPERIOR&HASPP:STONEEDGE=Use Stone Edge;FIELD:DRAGONSDEN&HASPP:MUDDYWATER=Use Muddy Water - 2 of these turn the lava into a cave (no more Dragon/Fire boost);FIELD:DRAGONSDEN&HASPP:SURF=Use Surf - 2 of these turn the lava into a cave (no more Dragon/Fire boost)
-bosssend|SAPHIRA|ONLYFOE:DRAGONITE=GARDEVOIR;ONLYFOE:DRAGONITE=RHYPERIOR
+bossteam|SAPHIRA|VAPOREON:+SURF~MUDDYWATER-LASTRESORT/TACKLE/HAZE/QUICKATTACK/BITE/HELPINGHAND/SANDATTACK/TAILWHIP,GARDEVOIR,RHYPERIOR:+STONEEDGE-BULLDOZE/HAMMERARM/DRILLRUN
+bossturn|SAPHIRA|FIELD:DRAGONSDEN&VAPOREON&HASPP:MUDDYWATER=Use Muddy Water - 2 of these turn the lava into a cave (no more Dragon/Fire boost);FIELD:DRAGONSDEN&VAPOREON&HASPP:SURF=Use Surf - 2 of these turn the lava into a cave (no more Dragon/Fire boost);GARDEVOIR&ONLYFOE:NOIVERN=Mega Evolve + Moonblast;ONLYFOE:DRAGONITE&GARDEVOIR=Mega Evolve + Moonblast - 2 KO it (Dragon Claw can't touch you);ONLYFOE:DRAGONITE&RHYPERIOR&HASPP:STONEEDGE=Use Stone Edge;FAINT:GARDEVOIR&ONLYFOE:DRAGONITE=Use {revive} on Gardevoir
+bosssend|SAPHIRA|ONLYFOE:DRAGONITE=GARDEVOIR
 bossteam|HYPNO|GARDEVOIR:+HYPNOSIS-LUCKYCHANT,RHYPERIOR,$BURN:GARDEVOIR
 bossturn|HYPNO|GARDEVOIR&!FOESLEEP=Use Hypnosis;GARDEVOIR&FOESLEEP=Switch to Rhyperior;RHYPERIOR=Use Megahorn
 bosssend|HYPNO|FOESLEEP=RHYPERIOR;*=GARDEVOIR
