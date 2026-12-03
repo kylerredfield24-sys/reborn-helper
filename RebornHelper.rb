@@ -1,4 +1,4 @@
-RH_VERSION = 77   # bumped with every release (used by the auto-updater)
+RH_VERSION = 78   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -4399,6 +4399,13 @@ module RH
     return nil
   end
 
+  # the written battle plan for a hard fight ("bossplan|KEY|line;line;..."), shown before the fight starts
+  def self.boss_plan_text(key)
+    txt = ((updates[:bossplan] || {})[key] rescue nil)
+    return if !txt
+    txt.split(";").each { |l| Kernel.pbMessage(_INTL("\\c[1]Plan:\\c[0] {1}", l.strip)) rescue nil }
+  end
+
   # who to send in after a faint in a hand-made-plan fight ("bosssend|": SPECIES or !SPECIES = anyone but)
   def self.boss_send(battle, list)
     return nil if !$rh_boss
@@ -4448,6 +4455,7 @@ module RH
       # a hard fight with a hand-made plan: set the team up for it (and the battle panel says what to do each turn)
       $rh_boss = type.to_s.upcase
       (boss_setup(spec, team) rescue nil)
+      (boss_plan_text($rh_boss) rescue nil)
       return
     end
     if kind
@@ -4852,6 +4860,7 @@ module RH
       next if !spec
       $rh_boss = t.to_s.upcase
       (boss_setup(spec, team) rescue nil)
+      (boss_plan_text($rh_boss) rescue nil)
       return
     end
     kind = big_fight_kind(id1) || big_fight_kind(id2)
@@ -5132,7 +5141,9 @@ module RH
       elsif a[0] == "bosssend" && a.length >= 3
         (updates[:bosssend] ||= {})[a[1].strip.upcase] = a[2..-1].join("|")[0, 300]
       elsif a[0] == "bossturn" && a.length >= 3
-        (updates[:bossturn] ||= {})[a[1].strip.upcase] = a[2..-1].join("|")[0, 600]
+        (updates[:bossturn] ||= {})[a[1].strip.upcase] = a[2..-1].join("|")[0, 2000]
+      elsif a[0] == "bossplan" && a.length >= 3
+        (updates[:bossplan] ||= {})[a[1].strip.upcase] = a[2..-1].join("|")[0, 1500]
       elsif a[0] == "guide" && a.length >= 6
         guides << { :cond => a[1].to_s, :map => a[2].to_i, :x => a[3].to_i, :y => a[4].to_i, :text => a[5..-1].join("|")[0, 240] }
       elsif a[0] == "note" && a.length >= 2
