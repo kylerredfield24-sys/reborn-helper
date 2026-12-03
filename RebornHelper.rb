@@ -1,4 +1,4 @@
-RH_VERSION = 76   # bumped with every release (used by the auto-updater)
+RH_VERSION = 77   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -4447,7 +4447,6 @@ module RH
     if spec
       # a hard fight with a hand-made plan: set the team up for it (and the battle panel says what to do each turn)
       $rh_boss = type.to_s.upcase
-      (team_switch_offer(team, name, kind || "Gym battle") rescue nil)
       (boss_setup(spec, team) rescue nil)
       return
     end
@@ -4852,7 +4851,6 @@ module RH
       spec = ((updates[:bossteam] || {})[t.to_s.upcase] rescue nil)
       next if !spec
       $rh_boss = t.to_s.upcase
-      (team_switch_offer(team, "#{n1} & #{n2}", "Story battle") rescue nil)
       (boss_setup(spec, team) rescue nil)
       return
     end
