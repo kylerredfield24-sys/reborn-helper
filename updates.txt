@@ -1,4 +1,4 @@
-version|83
+version|84
 note|Saphira: plan added - lead Vaporeon (learns Surf from your TMX3 if needed) and use Surf/Muddy Water twice: the Dragon's Den turns into a Cave, which kills her Dragon/Fire boost and powers up Rock moves. After that the panel picks the best hits.
 note|When none of your moves can hurt a foe (Wonder Guard, immunities), the panel now names which Pokemon to switch to and the move that works.
 note|PULSE Mr. Mime: it gives its partner Wonder Guard (Entrainment) - Garchomp now learns Crunch for that (Dark hits Psychic). Plan - only Fairy moves hurt it. Gardevoir learns Dazzling Gleam from your TM; once only the Mime is left she attacks every turn and your other Pokemon heals her.
@@ -56,6 +56,47 @@ note|Dots now follow the game's own height rules: no more lines over ledges, rai
 note|New font option: More tab > Font > "Modern" (clean, medium size). Helper version now shows small in the menu corner.
 # walkthrough steps (wiki: reborn-rebalance-out.pages.dev/walkthroughs/17_water_treatment), matched to game switches/values
 # guide|conditions|map|x|y|text   (map -1 = keep story dots, 0 = no dots, >0 = dots to that exact tile)
+guide|m784&!s1120&e73=86,51|784|87|51|Boulder puzzle: stand on the dot and push the boulder LEFT (40 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=85,51|784|86|51|Boulder puzzle: stand on the dot and push the boulder LEFT (39 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=84,51|784|85|51|Boulder puzzle: stand on the dot and push the boulder LEFT (38 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=83,51|784|84|51|Boulder puzzle: stand on the dot and push the boulder LEFT (37 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=82,51|784|82|52|Boulder puzzle: stand on the dot and push the boulder UP (36 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=82,50|784|82|51|Boulder puzzle: stand on the dot and push the boulder UP (35 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=82,49|784|83|49|Boulder puzzle: stand on the dot and push the boulder LEFT (34 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=81,49|784|81|50|Boulder puzzle: stand on the dot and push the boulder UP (33 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=81,48|784|82|48|Boulder puzzle: stand on the dot and push the boulder LEFT (32 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=80,48|784|81|48|Boulder puzzle: stand on the dot and push the boulder LEFT (31 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=79,48|784|80|48|Boulder puzzle: stand on the dot and push the boulder LEFT (30 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=78,48|784|79|48|Boulder puzzle: stand on the dot and push the boulder LEFT (29 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=77,48|784|77|47|Boulder puzzle: stand on the dot and push the boulder DOWN (28 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=77,49|784|77|48|Boulder puzzle: stand on the dot and push the boulder DOWN (27 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=77,50|784|78|50|Boulder puzzle: stand on the dot and push the boulder LEFT (26 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=76,50|784|77|50|Boulder puzzle: stand on the dot and push the boulder LEFT (25 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=75,50|784|76|50|Boulder puzzle: stand on the dot and push the boulder LEFT (24 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=74,50|784|75|50|Boulder puzzle: stand on the dot and push the boulder LEFT (23 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=73,50|784|74|50|Boulder puzzle: stand on the dot and push the boulder LEFT (22 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=72,50|784|73|50|Boulder puzzle: stand on the dot and push the boulder LEFT (21 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=71,50|784|72|50|Boulder puzzle: stand on the dot and push the boulder LEFT (20 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=70,50|784|71|50|Boulder puzzle: stand on the dot and push the boulder LEFT (19 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=69,50|784|69|49|Boulder puzzle: stand on the dot and push the boulder DOWN (18 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=69,51|784|69|50|Boulder puzzle: stand on the dot and push the boulder DOWN (17 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=69,52|784|70|52|Boulder puzzle: stand on the dot and push the boulder LEFT (16 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=68,52|784|68|51|Boulder puzzle: stand on the dot and push the boulder DOWN (15 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=68,53|784|68|52|Boulder puzzle: stand on the dot and push the boulder DOWN (14 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=68,54|784|68|53|Boulder puzzle: stand on the dot and push the boulder DOWN (13 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=68,55|784|67|55|Boulder puzzle: stand on the dot and push the boulder RIGHT (12 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=69,55|784|69|54|Boulder puzzle: stand on the dot and push the boulder DOWN (11 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=69,56|784|69|55|Boulder puzzle: stand on the dot and push the boulder DOWN (10 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=69,57|784|68|57|Boulder puzzle: stand on the dot and push the boulder RIGHT (9 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=70,57|784|69|57|Boulder puzzle: stand on the dot and push the boulder RIGHT (8 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=71,57|784|70|57|Boulder puzzle: stand on the dot and push the boulder RIGHT (7 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=72,57|784|72|58|Boulder puzzle: stand on the dot and push the boulder UP (6 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=72,56|784|71|56|Boulder puzzle: stand on the dot and push the boulder RIGHT (5 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=73,56|784|72|56|Boulder puzzle: stand on the dot and push the boulder RIGHT (4 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=74,56|784|73|56|Boulder puzzle: stand on the dot and push the boulder RIGHT (3 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=75,56|784|74|56|Boulder puzzle: stand on the dot and push the boulder RIGHT (2 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120&e73=76,56|784|76|55|Boulder puzzle: stand on the dot and push the boulder DOWN (1 pushes to go). Stuck? Escape Rope resets it.
+guide|m784&!s1120|784|86|52|Boulder puzzle: the boulder is off the solved path - use an Escape Rope (it resets), come back, and follow the dots.
 guide|m784&v475<113|784|0|0|Victory Road 1F: in the 2nd room push the rock UP onto the plate (cutscene). Dodge falling icicles (they hurt your whole team). Go up through the open gate to the computer room (gem puzzle - dots there).
 guide|m786&!a786,110|786|0|0|Minecarts B1F: push 1st cart once, cross the gap, flip switch once (don't push the cart again), cross back, flip to join tracks, push cart left, flip again, ride. At the top push the Strength rock down onto the panel.
 guide|m786&a786,110|786|0|0|Minecarts B1F (back half): ride the other cart, flip the switch behind the gate, flip the switch near the rock, flip the gate switch again, ride the south cart, flip, walk left, flip again. Last: flip the top switch behind the gate and ride out.
