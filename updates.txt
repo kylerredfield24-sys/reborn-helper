@@ -1,4 +1,4 @@
-version|82
+version|83
 note|Saphira: plan added - lead Vaporeon (learns Surf from your TMX3 if needed) and use Surf/Muddy Water twice: the Dragon's Den turns into a Cave, which kills her Dragon/Fire boost and powers up Rock moves. After that the panel picks the best hits.
 note|When none of your moves can hurt a foe (Wonder Guard, immunities), the panel now names which Pokemon to switch to and the move that works.
 note|PULSE Mr. Mime: it gives its partner Wonder Guard (Entrainment) - Garchomp now learns Crunch for that (Dark hits Psychic). Plan - only Fairy moves hurt it. Gardevoir learns Dazzling Gleam from your TM; once only the Mime is left she attacks every turn and your other Pokemon heals her.
@@ -56,6 +56,10 @@ note|Dots now follow the game's own height rules: no more lines over ledges, rai
 note|New font option: More tab > Font > "Modern" (clean, medium size). Helper version now shows small in the menu corner.
 # walkthrough steps (wiki: reborn-rebalance-out.pages.dev/walkthroughs/17_water_treatment), matched to game switches/values
 # guide|conditions|map|x|y|text   (map -1 = keep story dots, 0 = no dots, >0 = dots to that exact tile)
+guide|m784&v475<113|784|0|0|Victory Road 1F: in the 2nd room push the rock UP onto the plate (cutscene). Dodge falling icicles (they hurt your whole team). Go up through the open gate to the computer room (gem puzzle - dots there).
+guide|m786&!a786,110|786|0|0|Minecarts B1F: push 1st cart once, cross the gap, flip switch once (don't push the cart again), cross back, flip to join tracks, push cart left, flip again, ride. At the top push the Strength rock down onto the panel.
+guide|m786&a786,110|786|0|0|Minecarts B1F (back half): ride the other cart, flip the switch behind the gate, flip the switch near the rock, flip the gate switch again, ride the south cart, flip, walk left, flip again. Last: flip the top switch behind the gate and ride out.
+guide|m811|811|0|0|Minecarts B1F: ride carts and flip switches to reach the Strength rock; push it up across the stairs. If you get boxed in: use an Escape Rope - rocks and carts reset when you come back.
 guide|m785&!s1102&e9=16,11|785|15|11|Gem puzzle: Red row, block 1 (invisible) - stand on the dot, face right, press A. 2 more pushes for this block.
 guide|m785&!s1102&e9=17,11|785|16|11|Gem puzzle: Red row, block 1 (invisible) - stand on the dot, face right, press A. 1 more push for this block.
 guide|m785&!s1102&e10=22,11|785|21|11|Gem puzzle: Red row, block 2 (invisible) - stand on the dot, face right, press A. 3 more pushes for this block.
