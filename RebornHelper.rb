@@ -1,4 +1,4 @@
-RH_VERSION = 79   # bumped with every release (used by the auto-updater)
+RH_VERSION = 80   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -3881,11 +3881,14 @@ module RH
       if pick && !(a[:best] && a[:best][1].equal?(pick)) && adv[0].include?(" - ")
         lines << [adv[0][/ - (.*)\z/, 1], "", GOOD]
       end
-      a[:rows].each do |r|
+      glitch = ((battle.FE rescue nil) == :GLITCH)   # Glitch field hides the move names on the buttons
+      a[:rows].each_with_index do |r, ri|
         segs = r[:vs].map { |f, lo, hi| dtag(f, lo, hi) }
         best = pick ? pick.equal?(r) : (a[:best] && a[:best][1].equal?(r))
         col = best ? GOOD : (r[:pp] <= 0 ? DIM : TXT)
-        lines << [(best ? "> " : "") + r[:name], segs.join("  "), col]
+        slot = (me.moves.index { |m| m && (mname(m.move) rescue nil) == r[:name] } rescue nil) || ri
+        pos = glitch ? " (#{["top L", "top R", "bottom L", "bottom R"][slot] || "?"})" : ""
+        lines << [(best ? "> " : "") + r[:name] + pos, segs.join("  "), col]
         if r[:ally]
           al, alo, ahi = r[:ally]
           lines << ["  also hits #{short(al.name)}", ahi >= al.hp ? "KOs ally" : "#{pct(ahi, al.hp)}%", ahi >= al.hp ? BAD : WARN]
