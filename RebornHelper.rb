@@ -1,4 +1,4 @@
-RH_VERSION = 81   # bumped with every release (used by the auto-updater)
+RH_VERSION = 82   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -5677,6 +5677,11 @@ module RH
     begin
       np = (nav_path rescue nil)
       t << "Helper dots: #{np ? np[0].first(40).map { |x, y| "#{x},#{y}" }.join(' ') : 'none'}  (you at #{$game_player.x},#{$game_player.y}, surfing #{($PokemonGlobal.surfing rescue false)})"
+      begin   # pushed boulders / moved objects on this map (so Claude can solve the puzzle from where things are now)
+        mv = $game_map.events.values.find_all { |e| e && e.instance_variable_get(:@event) && (e.x != e.instance_variable_get(:@event).x || e.y != e.instance_variable_get(:@event).y) }
+        t << "Moved objects: " + mv.map { |e| "ev#{e.id} #{e.instance_variable_get(:@event).name} (#{e.x},#{e.y}) from (#{e.instance_variable_get(:@event).x},#{e.instance_variable_get(:@event).y})" }.join("; ") if !mv.empty?
+      rescue
+      end
     rescue
     end
     t << "FULL STATE (for Claude's route tests)"
