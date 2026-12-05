@@ -1,4 +1,4 @@
-version|85
+version|86
 note|Saphira: plan added - lead Vaporeon (learns Surf from your TMX3 if needed) and use Surf/Muddy Water twice: the Dragon's Den turns into a Cave, which kills her Dragon/Fire boost and powers up Rock moves. After that the panel picks the best hits.
 note|When none of your moves can hurt a foe (Wonder Guard, immunities), the panel now names which Pokemon to switch to and the move that works.
 note|PULSE Mr. Mime: it gives its partner Wonder Guard (Entrainment) - Garchomp now learns Crunch for that (Dark hits Psychic). Plan - only Fairy moves hurt it. Gardevoir learns Dazzling Gleam from your TM; once only the Mime is left she attacks every turn and your other Pokemon heals her.
@@ -56,6 +56,8 @@ note|Dots now follow the game's own height rules: no more lines over ledges, rai
 note|New font option: More tab > Font > "Modern" (clean, medium size). Helper version now shows small in the menu corner.
 # walkthrough steps (wiki: reborn-rebalance-out.pages.dev/walkthroughs/17_water_treatment), matched to game switches/values
 # guide|conditions|map|x|y|text   (map -1 = keep story dots, 0 = no dots, >0 = dots to that exact tile)
+guide|m796&!s1244&v513=1&v514=3&v515=2&v516=2&v517=3&v518=3&v519=4|796|25|16|Star machine: every slot is right - walk up onto the dot to check it and open the door.
+guide|m796&!s1244|796|22|23|Star machine: put the stars in the 7 slots (left to right): Ruby, Emerald, Sapphire, Sapphire, Emerald, Emerald, Amethyst. Then walk onto the spot in front of the crystals.
 guide|m784&!s1120&e73=76,56|784|76|55|Boulder puzzle: stand on the dot and push the boulder DOWN (1 push to go).
 guide|m784&!s1120&e73=75,56|784|74|56|Boulder puzzle: stand on the dot and push the boulder RIGHT (2 pushes to go).
 guide|m784&!s1120&e73=76,55|784|76|54|Boulder puzzle: stand on the dot and push the boulder DOWN (2 pushes to go).
