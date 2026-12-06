@@ -1,4 +1,4 @@
-RH_VERSION = 89   # bumped with every release (used by the auto-updater)
+RH_VERSION = 90   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -4405,6 +4405,12 @@ module RH
         ok = $Trainer.party.any? { |p| p && !p.isEgg? && p.hp > 0 && p.name.downcase == w.downcase && !(battle.battlers.any? { |b| b && b.hp > 0 && b.pokemon.equal?(p) } rescue false) }
         next if !ok
       end
+      # never tell you to use a move the active Pokemon doesn't know (or has no PP for)
+      if me && (mv = t[/\AUse ([A-Z][A-Za-z' -]+?)(?: \(| -|\z)/, 1]) && !t.include?("{")
+        known = me.moves.any? { |m| m && m.move && m.pp > 0 && (mname(m.move) rescue "").downcase == mv.strip.downcase }
+        item = (iname(revive_item) rescue "") + " " + (iname(:FULLRESTORE) rescue "")
+        next if !known && !item.downcase.include?(mv.strip.downcase) && !%w[mega].include?(mv.downcase)
+      end
       t = t.gsub("{revive}") { iname(revive_item) rescue "Revive" }
       t = t.gsub("{heal}") { (iname([:HYPERPOTION, :ULTRAPOTION, :SUPERPOTION, :FULLRESTORE].find { |i| bag_qty(i) > 0 }) rescue "a potion") }
       t = t.gsub("{fainted}") { (boss_fainted(t[/on (\w+)/, 1]).name rescue "a fainted one") }
@@ -4485,7 +4491,6 @@ module RH
       # a hard fight with a hand-made plan: set the team up for it (and the battle panel says what to do each turn)
       $rh_boss = type.to_s.upcase
       (boss_setup(spec, team) rescue nil)
-      (boss_plan_text($rh_boss) rescue nil)
       return
     end
     if kind
@@ -4898,7 +4903,6 @@ module RH
       next if !spec
       $rh_boss = t.to_s.upcase
       (boss_setup(spec, team) rescue nil)
-      (boss_plan_text($rh_boss) rescue nil)
       return
     end
     kind = big_fight_kind(id1) || big_fight_kind(id2)
