@@ -1,4 +1,4 @@
-RH_VERSION = 87   # bumped with every release (used by the auto-updater)
+RH_VERSION = 88   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -4452,6 +4452,15 @@ module RH
     return
   end
 
+  # this Pokemon's Mega Stone if you have it (held or in the bag) and a Mega Ring
+  def self.mega_stone_for(p)
+    return nil if !p || !(has_item?(:MEGARING) || has_item?(:MEGAZRING) || bag_qty(:MEGARING) > 0 || bag_qty(:MEGAZRING) > 0)
+    sp = p.species.to_s
+    ["#{sp}ITE", "#{sp}ITEX", "#{sp}ITEY", "#{sp.sub(/A\z/, '')}ITE"].map(&:to_sym).find { |st| p.item == st || bag_qty(st) > 0 }
+  rescue
+    nil
+  end
+
   # every fight starts with the whole party fully healed (HP, status, PP)
   def self.heal_party
     return if ($game_switches[:Nuzlocke_Mode] rescue false)
@@ -4581,7 +4590,7 @@ module RH
           q = p
         end
       end
-      sc[p.object_id] = team.map { |e| vs_score(q, e) }
+      sc[p.object_id] = team.map { |e| vs_score(q, e) + (mega_stone_for(p) ? 0.2 : 0) }   # can Mega Evolve: stronger
     end
     pick = []
     best = Array.new(team.length, -9.0)
@@ -4700,6 +4709,14 @@ module RH
       party.each { |p| (fight_moves(p, team) rescue nil) }
       # best held items for this fight from your bag and the Pokemon that went to the PC (put back afterwards)
       $rh_itemback = (fight_items(party, swaps.map { |o, _, _, _| o }.compact) rescue nil)
+      # newcomers whose Mega Stone is in the bag hold it (Metagrossite, Blazikenite...)
+      swaps.each do |o, p, _, _|
+        st = (mega_stone_for(p) rescue nil)
+        next if !st || p.item == st || bag_qty(st) <= 0
+        ($PokemonBag.pbStoreItem(p.item, 1) rescue nil) if p.item
+        $PokemonBag.pbDeleteItem(st, 1) rescue nil
+        p.setItem(st) rescue nil
+      end
       # lead with the best answer to their first Pokemon
       lead = $Trainer.party.find_all { |p| p && !p.isEgg? && p.hp > 0 }.max_by { |p| vs_score(p, team.first) }
       if lead && (li = $Trainer.party.index(lead)) && li > 0
