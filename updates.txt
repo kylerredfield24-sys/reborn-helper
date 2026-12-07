@@ -1,4 +1,4 @@
-version|91
+version|92
 note|Saphira: plan added - lead Vaporeon (learns Surf from your TMX3 if needed) and use Surf/Muddy Water twice: the Dragon's Den turns into a Cave, which kills her Dragon/Fire boost and powers up Rock moves. After that the panel picks the best hits.
 note|When none of your moves can hurt a foe (Wonder Guard, immunities), the panel now names which Pokemon to switch to and the move that works.
 note|PULSE Mr. Mime: it gives its partner Wonder Guard (Entrainment) - Garchomp now learns Crunch for that (Dark hits Psychic). Plan - only Fairy moves hurt it. Gardevoir learns Dazzling Gleam from your TM; once only the Mime is left she attacks every turn and your other Pokemon heals her.
@@ -983,6 +983,8 @@ bossteam|ANNA|METAGROSS:+METEORMASH-HYPERBEAM/MAGNETRISE@METAGROSSITE,MIGHTYENA:
 bossturn|ANNA|MIGHTYENA&ONLYFOE:STARMIE=Use Sucker Punch - it goes first;METAGROSS&ONLYFOE:STARMIE=Use Meteor Mash - chip it so Sucker Punch finishes it;METAGROSS&ONLYFOE:METAGROSS&HASPP:EARTHQUAKE=Use Earthquake;METAGROSS&ONLYFOE:JIRACHI&HASPP:EARTHQUAKE=Use Earthquake;METAGROSS=Use Meteor Mash (Mega Evolve first);GARCHOMP&ONLYFOE:METAGROSS=Use Earthquake;GARCHOMP&ONLYFOE:JIRACHI=Use Earthquake;RHYPERIOR&ONLYFOE:JIRACHI=Use Earthquake;RHYPERIOR&ONLYFOE:METAGROSS=Use Earthquake
 bosssend|ANNA|ONLYFOE:STARMIE=MIGHTYENA;ONLYFOE:METAGROSS=GARCHOMP;ONLYFOE:JIRACHI=GARCHOMP;*=METAGROSS
 bossplan|ANNA|Starlight field: Meteor Mash does DOUBLE damage; Psychic and Dark moves are boosted.;1) Metagross leads with Metagrossite: Mega Evolve it (not Gardevoir/Garchomp) - Meteor Mash KOs Ninetales.;2) Starmie: hit it once with Meteor Mash, then Mightyena - Sucker Punch (goes first, super effective).;3) Meteor Mash also KOs Gardevoir and Sylveon.;4) Her Metagross and Jirachi: Garchomp or Rhyperior - Earthquake.;The box on the right says the move every turn.
+bossteam|LIN|METAGROSS:+METEORMASH-HYPERBEAM/MAGNETRISE@METAGROSSITE,GARDEVOIR,GARCHOMP,RHYPERIOR,WALREIN,VAPOREON
+bossturn|LIN|METAGROSS&ONLYFOE:CLEFABLE=Use Meteor Mash (Mega Evolve first);METAGROSS&ONLYFOE:MISMAGIUS=Use Meteor Mash (Mega Evolve first);METAGROSS&ONLYFOE:HONCHKROW=Use Meteor Mash (Mega Evolve first)
 bossteam|HYPNO|GARDEVOIR:+HYPNOSIS-LUCKYCHANT,RHYPERIOR,$BURN:GARDEVOIR
 bossturn|HYPNO|GARDEVOIR&!FOESLEEP=Use Hypnosis;GARDEVOIR&FOESLEEP=Switch to Rhyperior;RHYPERIOR=Use Megahorn
 bosssend|HYPNO|FOESLEEP=RHYPERIOR;*=GARDEVOIR

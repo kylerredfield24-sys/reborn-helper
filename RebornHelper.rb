@@ -1,4 +1,4 @@
-RH_VERSION = 91   # bumped with every release (used by the auto-updater)
+RH_VERSION = 92   # bumped with every release (used by the auto-updater)
 #==============================================================================
 # Reborn Helper - an in-game assistant overlay for Pokemon Reborn 19.5
 #
@@ -3006,6 +3006,9 @@ module RH
   def self.dmg(battle, attacker, opponent, move)
     return [0, 0] if !move || move.basedamage.to_i <= 0
     return [0, 0] if (move.move rescue nil) == :LASTRESORT   # fails unless every other move was used first
+    mid = (move.move rescue nil)
+    return [0, 0] if mid == :DREAMEATER && (opponent.status rescue nil) != :SLEEP   # only works on a sleeping target
+    return [0, 0] if [:FUTURESIGHT, :DOOMDESIRE].include?(mid)                      # hits 2 turns later - never the move "now"
     return [0, 0] if opponent.hp <= 0 || attacker.hp <= 0
     ai = battle.ai
     raw = nil
@@ -4544,6 +4547,7 @@ module RH
   def self.hit_share(a, d, move)
     md = ($cache.moves[move] rescue nil)
     return 0.0 if !md || md.basedamage.to_i <= 1
+    return 0.0 if [:DREAMEATER, :FUTURESIGHT, :DOOMDESIRE, :LASTRESORT, :FOCUSPUNCH, :SKYATTACK, :SOLARBEAM].include?(move)
     return 0.0 if ABILITY_IMMUNE[(d.ability rescue nil)] == md.type
     phys = (md.category == :physical)
     atk = phys ? a.attack : a.spatk
